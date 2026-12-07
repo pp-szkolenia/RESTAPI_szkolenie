@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 
 from routers.meta import router as meta_router
+from routers.users import router as users_router
 
 
 app = FastAPI(
@@ -14,3 +15,4 @@ app = FastAPI(
 
 
 app.include_router(meta_router)
+app.include_router(users_router)
