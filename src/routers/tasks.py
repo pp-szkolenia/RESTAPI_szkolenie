@@ -1,5 +1,5 @@
 from datetime import datetime
-from fastapi import APIRouter, status
+from fastapi import APIRouter, status, HTTPException
 
 from data import tasks
 from models import TaskCreate
@@ -14,6 +14,18 @@ async def get_tasks() -> dict:
         "count": len(tasks),
         "results": tasks
     }
+
+
+@router.get("/{task_id}", description="Get a single task")
+async def get_task(task_id: int) -> dict:
+    for task in tasks:
+        if task["task_id"] == task_id:
+            return {"result": task}
+
+    raise HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail=f"Task with id {task_id} does not exist"
+    )
 
 
 @router.post("", description="Add a new task", status_code=status.HTTP_201_CREATED)
