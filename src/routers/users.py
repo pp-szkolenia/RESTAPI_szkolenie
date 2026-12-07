@@ -2,15 +2,15 @@ from datetime import datetime
 from fastapi import APIRouter, status
 
 from data import users
-from models.users.requests import UserCreate
+from models import UserCreate
 
 
-router = APIRouter(tags=["users"])
+router = APIRouter(tags=["users"], prefix="/users")
 
 PUBLIC_FIELDS = ("user_id", "username", "email", "is_admin", "created_at")
 
 
-@router.get("/users", description="Get all users")
+@router.get("", description="Get all users")
 async def get_users() -> dict:
     return {
         "count": len(users),
@@ -20,7 +20,7 @@ async def get_users() -> dict:
     }
 
 
-@router.post("/users", description="Add a new user", status_code=status.HTTP_201_CREATED)
+@router.post("", description="Add a new user", status_code=status.HTTP_201_CREATED)
 async def create_user(payload: UserCreate) -> dict:
     new_user: dict = {
         "user_id": max(user["user_id"] for user in users) + 1,
