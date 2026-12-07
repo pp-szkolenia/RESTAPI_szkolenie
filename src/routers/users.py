@@ -48,3 +48,29 @@ async def create_user(payload: UserCreate) -> dict:
         "message": "New user added",
         "details": {field: new_user[field] for field in new_user if field in PUBLIC_FIELDS}
     }
+
+
+@router.post(
+    "/bulk", status_code=status.HTTP_201_CREATED,
+    description="Add many users in a single request"
+)
+async def create_users_bulk(payload: list[UserCreate]) -> dict:
+    new_users: list[dict] = []
+    next_id: int = max(user["user_id"] for user in users) + 1
+
+    for index, item in enumerate(payload):
+        new_users.append(
+            {
+                "user_id": next_id + index,
+                **item.model_dump(),
+                "created_at": datetime.now()
+            }
+        )
+    users.extend(new_users)
+    return {
+        "message": f"{len(new_users)} new users added",
+        "count": len(new_users),
+        "details": [{field: user[field]
+                     for field in PUBLIC_FIELDS}
+                    for user in new_users]
+    }
