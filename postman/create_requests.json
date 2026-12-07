@@ -1,0 +1,466 @@
+{
+  "info": {
+    "_postman_id": "7b1d4f2a-3c58-4e91-a6d2-8f0c5b3e9a14",
+    "name": "Task Manager API",
+    "description": "Kolekcja requestow do API szkoleniowego (FastAPI + PostgreSQL).\n\nAdres serwera jest w zmiennej kolekcji `host` (domyslnie http://localhost:8000).\nZeby uderzyc w inny serwer, wystarczy zmienic ta jedna zmienna: Collection -> Variables.\n\nPodzial na foldery odpowiada routerom w `src/routers/`.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "host",
+      "value": "http://localhost:8000",
+      "type": "string",
+      "description": "Adres API razem z portem. Port pochodzi z API_HOST_PORT w .env."
+    }
+  ],
+  "item": [
+    {
+      "name": "meta",
+      "description": "Endpointy pomocnicze z routers/meta.py",
+      "item": [
+        {
+          "name": "GET / — endpoint testowy",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{host}}/",
+              "host": ["{{host}}"],
+              "path": [""]
+            },
+            "description": "Zwraca nazwe aplikacji i sciezke do dokumentacji."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /health — stan API i bazy",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{host}}/health",
+              "host": ["{{host}}"],
+              "path": ["health"]
+            },
+            "description": "Sprawdza polaczenie z baza. Zwraca status 'ok' albo 'degraded'."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "users",
+      "description": "Operacje na uzytkownikach z routers/users.py",
+      "item": [
+        {
+          "name": "GET /users — lista z filtrami",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{host}}/users",
+              "host": ["{{host}}"],
+              "path": ["users"],
+              "query": [
+                {
+                  "key": "is_admin",
+                  "value": "true",
+                  "disabled": true,
+                  "description": "Tylko administratorzy albo tylko zwykli uzytkownicy"
+                },
+                {
+                  "key": "username_contains",
+                  "value": "an",
+                  "disabled": true,
+                  "description": "Fragment nazwy uzytkownika, bez rozroznienia wielkosci liter"
+                },
+                {
+                  "key": "sort_by",
+                  "value": "username",
+                  "disabled": true,
+                  "description": "user_id | username | email | created_at"
+                },
+                {
+                  "key": "sort_order",
+                  "value": "asc",
+                  "disabled": true,
+                  "description": "asc | desc"
+                },
+                {
+                  "key": "limit",
+                  "value": "2",
+                  "disabled": true,
+                  "description": "Ile rekordow na strone"
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Ile rekordow pominac"
+                }
+              ]
+            },
+            "description": "Odpowiedz: count = ile rekordow znalazlo sie w tej odpowiedzi."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /users/{user_id} — pojedynczy uzytkownik",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{host}}/users/1",
+              "host": ["{{host}}"],
+              "path": ["users", "1"]
+            },
+            "description": "Nieistniejace id konczy sie kodem 404."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /users — nowy uzytkownik",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"celina\",\n    \"email\": \"celina@example.com\",\n    \"password\": \"celina123\",\n    \"is_admin\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{host}}/users",
+              "host": ["{{host}}"],
+              "path": ["users"]
+            },
+            "description": "Za krotkie haslo (ponizej 6 znakow) albo bledny email to 422."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /users/bulk — wielu naraz",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[\n    {\n        \"username\": \"dawid\",\n        \"email\": \"dawid@example.com\",\n        \"password\": \"dawid123\"\n    },\n    {\n        \"username\": \"ewa\",\n        \"email\": \"ewa@example.com\",\n        \"password\": \"ewa123\",\n        \"is_admin\": true\n    }\n]",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{host}}/users/bulk",
+              "host": ["{{host}}"],
+              "path": ["users", "bulk"]
+            },
+            "description": "Operacja atomowa: jesli ktorykolwiek element zostanie odrzucony, nie zapisuje sie zaden."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /users/{user_id} — podmiana calego zasobu",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"anna_nowa\",\n    \"email\": \"anna.nowa@example.com\",\n    \"password\": \"anna_nowa123\",\n    \"is_admin\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{host}}/users/2",
+              "host": ["{{host}}"],
+              "path": ["users", "2"]
+            },
+            "description": "Wymaga kompletu pol — brakujace pole to blad walidacji 422."
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH /users/{user_id} — zmiana wybranych pol",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"is_admin\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{host}}/users/2",
+              "host": ["{{host}}"],
+              "path": ["users", "2"]
+            },
+            "description": "Wystarczy jedno pole. Puste cialo {} konczy sie kodem 422.\nOdpowiedz zawiera liste faktycznie zmienionych pol w 'updated_fields'."
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /users/{user_id} — usuniecie",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{host}}/users/4",
+              "host": ["{{host}}"],
+              "path": ["users", "4"]
+            },
+            "description": "Zwraca 204 bez ciala odpowiedzi.\nKasuje kaskadowo wszystkie zadania tego uzytkownika.\nId 4 to uzytkownik utworzony przez request POST /users z tego folderu."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "tasks",
+      "description": "Operacje na zadaniach z routers/tasks.py",
+      "item": [
+        {
+          "name": "GET /tasks — lista z filtrami",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{host}}/tasks",
+              "host": ["{{host}}"],
+              "path": ["tasks"],
+              "query": [
+                {
+                  "key": "is_completed",
+                  "value": "false",
+                  "disabled": true,
+                  "description": "Tylko ukonczone albo tylko nieukonczone"
+                },
+                {
+                  "key": "owner_id",
+                  "value": "1",
+                  "disabled": true,
+                  "description": "Zadania konkretnego uzytkownika"
+                },
+                {
+                  "key": "min_priority",
+                  "value": "1",
+                  "disabled": true,
+                  "description": "Dolny prog priorytetu (1-5)"
+                },
+                {
+                  "key": "max_priority",
+                  "value": "3",
+                  "disabled": true,
+                  "description": "Gorny prog priorytetu (1-5)"
+                },
+                {
+                  "key": "title_contains",
+                  "value": "agend",
+                  "disabled": true,
+                  "description": "Fragment tytulu, bez rozroznienia wielkosci liter"
+                },
+                {
+                  "key": "sort_by",
+                  "value": "priority",
+                  "disabled": true,
+                  "description": "task_id | title | priority | due_date | created_at"
+                },
+                {
+                  "key": "sort_order",
+                  "value": "desc",
+                  "disabled": true,
+                  "description": "asc | desc"
+                },
+                {
+                  "key": "limit",
+                  "value": "2",
+                  "disabled": true,
+                  "description": "Ile rekordow na strone"
+                },
+                {
+                  "key": "offset",
+                  "value": "0",
+                  "disabled": true,
+                  "description": "Ile rekordow pominac"
+                }
+              ]
+            },
+            "description": "Filtry sa domyslnie wylaczone — zaznacz checkbox przy wybranym, zeby zobaczyc, jak dziala."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /tasks/{task_id} — pojedyncze zadanie",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{host}}/tasks/1",
+              "host": ["{{host}}"],
+              "path": ["tasks", "1"]
+            },
+            "description": "Nieistniejace id konczy sie kodem 404."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /tasks — nowe zadanie",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"title\": \"Przygotowac zadania dla kursantow\",\n    \"priority\": 2,\n    \"is_completed\": false,\n    \"due_date\": \"2026-09-15\",\n    \"owner_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{host}}/tasks",
+              "host": ["{{host}}"],
+              "path": ["tasks"]
+            },
+            "description": "Priorytet spoza zakresu 1-5 to 422."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /tasks/bulk — wiele naraz",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[\n    {\n        \"title\": \"Zarezerwowac sale\",\n        \"priority\": 1,\n        \"owner_id\": 1\n    },\n    {\n        \"title\": \"Wyslac materialy\",\n        \"due_date\": \"2026-09-10\",\n        \"owner_id\": 2\n    }\n]",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{host}}/tasks/bulk",
+              "host": ["{{host}}"],
+              "path": ["tasks", "bulk"]
+            },
+            "description": "Operacja atomowa: jesli ktorykolwiek element zostanie odrzucony, nie zapisuje sie zaden."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /tasks/{task_id} — podmiana calego zasobu",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"title\": \"Przygotowac agende v2\",\n    \"priority\": 1,\n    \"is_completed\": false,\n    \"due_date\": \"2026-09-02\",\n    \"owner_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{host}}/tasks/1",
+              "host": ["{{host}}"],
+              "path": ["tasks", "1"]
+            },
+            "description": "Wymaga kompletu pol. Pominiete pola opcjonalne wracaja do wartosci domyslnych."
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH /tasks/{task_id} — zmiana wybranych pol",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"is_completed\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{host}}/tasks/2",
+              "host": ["{{host}}"],
+              "path": ["tasks", "2"]
+            },
+            "description": "Wystarczy jedno pole. Puste cialo {} konczy sie kodem 422."
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /tasks/{task_id} — usuniecie",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{host}}/tasks/5",
+              "host": ["{{host}}"],
+              "path": ["tasks", "5"]
+            },
+            "description": "Zwraca 204 bez ciala odpowiedzi."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
