@@ -8,3 +8,12 @@ class TaskCreate(BaseModel):
     is_completed: bool = False
     due_date: date | None = None
     owner_id: int | None = None
+
+
+class TaskReplace(TaskCreate):
+    pass
+
+
+class TaskPatch(TaskCreate):
+    title: str | None = None
+    is_completed: bool | None = None

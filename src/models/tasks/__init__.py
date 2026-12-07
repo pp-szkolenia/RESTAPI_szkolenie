@@ -1,1 +1,1 @@
-from .requests import TaskCreate
+from .requests import TaskCreate, TaskPatch, TaskReplace

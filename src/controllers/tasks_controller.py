@@ -1,6 +1,6 @@
-from models import TaskCreate
+from models import TaskCreate, TaskReplace, TaskPatch
 from use_cases.tasks import (create_task, create_tasks_bulk,
-                             get_task, list_tasks)
+                             get_task, list_tasks, patch_task, replace_task, delete_task)
 
 
 class TasksController:
@@ -23,3 +23,18 @@ class TasksController:
             "count": len(tasks),
             "details": tasks,
         }
+
+    async def replace_task(self, task_id: int, payload: TaskReplace) -> dict:
+        task: dict = await replace_task(task_id, payload)
+        return {"message": f"Task with id {task_id} updated", "new_value": task}
+
+    async def patch_task(self, task_id: int, payload: TaskPatch) -> dict:
+        task, updated_fields = await patch_task(task_id, payload)
+        return {
+            "message": f"Task with id {task_id} partially updated",
+            "updated_fields": updated_fields,
+            "new_value": task
+        }
+
+    async def delete_task(self, task_id: int) -> None:
+        await delete_task(task_id)
