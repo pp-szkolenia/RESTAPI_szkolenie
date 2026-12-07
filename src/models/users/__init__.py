@@ -1,1 +1,1 @@
-from .requests import UserCreate
+from .requests import UserCreate, UserReplace, UserPatch

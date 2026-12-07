@@ -1,5 +1,6 @@
-from models import UserCreate
-from use_cases.users import create_user, create_users_bulk, get_user, list_users
+from models import UserCreate, UserPatch, UserReplace
+from use_cases.users import (create_user, create_users_bulk, get_user,
+                             list_users, replace_user, patch_user, delete_user)
 
 
 PUBLIC_FIELDS = ("user_id", "username", "email", "is_admin", "created_at")
@@ -29,3 +30,18 @@ class UsersController:
             "count": len(users),
             "details": [_public(user) for user in users],
         }
+
+    async def replace_user(self, user_id: int, payload: UserReplace) -> dict:
+        user: dict = await replace_user(user_id, payload)
+        return {"message": f"User with id {user_id} updated", "new_value": _public(user)}
+
+    async def patch_user(self, user_id: int, payload: UserPatch) -> dict:
+        user, updated_fields = await patch_user(user_id, payload)
+        return {
+            "message": f"User with id {user_id} partially updated",
+            "updated_fields": updated_fields,
+            "new_value": _public(user),
+        }
+
+    async def delete_user(self, user_id: int) -> None:
+        await delete_user(user_id)

@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, status
 
 from controllers.users_controller import UsersController
-from models import UserCreate
+from models import UserCreate, UserPatch, UserReplace
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -41,3 +41,33 @@ async def create_users_bulk(
     controller: UsersController = Depends(get_controller),
 ) -> dict:
     return await controller.create_users_bulk(payload)
+
+
+@router.put("/{user_id}", description="Replace a whole user")
+async def replace_user(
+    user_id: int,
+    payload: UserReplace,
+    controller: UsersController = Depends(get_controller),
+) -> dict:
+    return await controller.replace_user(user_id, payload)
+
+
+@router.patch("/{user_id}", description="Update selected fields of a user")
+async def patch_user(
+    user_id: int,
+    payload: UserPatch,
+    controller: UsersController = Depends(get_controller),
+) -> dict:
+    return await controller.patch_user(user_id, payload)
+
+
+@router.delete(
+    "/{user_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    description="Delete a user together with their tasks",
+)
+async def delete_user(
+    user_id: int,
+    controller: UsersController = Depends(get_controller),
+) -> None:
+    await controller.delete_user(user_id)

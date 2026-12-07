@@ -1,2 +1,2 @@
-from .users import UserCreate
+from .users import UserCreate, UserReplace, UserPatch
 from .tasks import TaskCreate, TaskPatch, TaskReplace
