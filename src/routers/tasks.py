@@ -41,3 +41,27 @@ async def create_task(payload: TaskCreate) -> dict:
         "message": "New task added",
         "details": new_task
     }
+
+
+@router.post(
+    "/bulk", status_code=status.HTTP_201_CREATED,
+    description="Add many tasks in a single request"
+)
+async def create_tasks_bulk(payload: list[TaskCreate]) -> dict:
+    new_tasks: list[dict] = []
+    next_id: int = max(task["task_id"] for task in tasks) + 1
+
+    for index, item in enumerate(payload):
+        new_tasks.append(
+            {
+                "task_id": next_id + index,
+                **item.model_dump(),
+                "created_at": datetime.now()
+            }
+        )
+    tasks.extend(new_tasks)
+    return {
+        "message": f"{len(new_tasks)} new tasks added",
+        "count": len(new_tasks),
+        "details": new_tasks
+    }
