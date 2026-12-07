@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+.python-version.local
+.idea/
+.vscode/
+.jbeval/
+.ipynb_checkpoints/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+logs/*.log
