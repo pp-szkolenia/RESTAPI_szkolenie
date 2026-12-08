@@ -1,9 +1,14 @@
 from fastapi import APIRouter, Depends, status
-
+from typing import Annotated
+from pydantic import Field
 from controllers.users_controller import UsersController
 from models import (UserCreate, UserPatch, UserReplace, UserResponse, GetSingleUserResponse,
                     GetAllUsersResponse, PostUsersBulkResponse, PostUserResponse, PutUserResponse,
                     PatchUserResponse)
+from core.config import config
+
+
+MAX_BULK_SIZE = config["app"]["max_bulk_size"]
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -41,7 +46,7 @@ async def create_user(
     response_model=PostUsersBulkResponse
 )
 async def create_users_bulk(
-    payload: list[UserCreate],
+    payload: Annotated[list[UserCreate], Field(max_length=MAX_BULK_SIZE)],
     controller: UsersController = Depends(get_controller),
 ) -> PostUsersBulkResponse:
     return await controller.create_users_bulk(payload)

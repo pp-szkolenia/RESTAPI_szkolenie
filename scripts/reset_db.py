@@ -2,7 +2,7 @@ import os
 from dotenv import load_dotenv
 import psycopg
 
-    
+
 def reset_database():
     host = os.environ["POSTGRES_HOST"]
     port = os.environ["POSTGRES_PORT"]

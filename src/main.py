@@ -7,15 +7,16 @@ from core.error_handlers import handle_duplicate_record
 from core.exceptions import DuplicateRecordError
 from core.logging import configure_logging
 from core.middleware import log_requests
+from core.config import config
 
 
 configure_logging()
 
 
 app = FastAPI(
-    title="Task Manager API",
-    description="REST API for managing users and their tasks",
-    version="0.2.0",
+    title=config["app"]["name"],
+    description=config["app"]["description"],
+    version=config["app"]["version"],
     docs_url="/api/docs",
     redoc_url="/api/redoc",
     openapi_url="/api/openapi.json"
