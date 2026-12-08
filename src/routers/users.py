@@ -1,7 +1,9 @@
 from fastapi import APIRouter, Depends, status
 
 from controllers.users_controller import UsersController
-from models import UserCreate, UserPatch, UserReplace
+from models import (UserCreate, UserPatch, UserReplace, UserResponse, GetSingleUserResponse,
+                    GetAllUsersResponse, PostUsersBulkResponse, PostUserResponse, PutUserResponse,
+                    PatchUserResponse)
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -10,24 +12,25 @@ def get_controller() -> UsersController:
     return UsersController()
 
 
-@router.get("", description="Get all users")
-async def get_users(controller: UsersController = Depends(get_controller)) -> dict:
+@router.get("", description="Get all users", response_model=GetAllUsersResponse)
+async def get_users(controller: UsersController = Depends(get_controller)) -> GetAllUsersResponse:
     return await controller.list_users()
 
 
-@router.get("/{user_id}", description="Get a single user")
+@router.get("/{user_id}", description="Get a single user", response_model=GetSingleUserResponse)
 async def get_user(
     user_id: int,
     controller: UsersController = Depends(get_controller),
-) -> dict:
+) -> GetSingleUserResponse:
     return await controller.get_user(user_id)
 
 
-@router.post("", status_code=status.HTTP_201_CREATED, description="Add a new user")
+@router.post("", status_code=status.HTTP_201_CREATED, description="Add a new user",
+             response_model=PostUserResponse)
 async def create_user(
     payload: UserCreate,
     controller: UsersController = Depends(get_controller),
-) -> dict:
+) -> PostUserResponse:
     return await controller.create_user(payload)
 
 
@@ -35,29 +38,31 @@ async def create_user(
     "/bulk",
     status_code=status.HTTP_201_CREATED,
     description="Add many users in a single request",
+    response_model=PostUsersBulkResponse
 )
 async def create_users_bulk(
     payload: list[UserCreate],
     controller: UsersController = Depends(get_controller),
-) -> dict:
+) -> PostUsersBulkResponse:
     return await controller.create_users_bulk(payload)
 
 
-@router.put("/{user_id}", description="Replace a whole user")
+@router.put("/{user_id}", description="Replace a whole user", response_model=PutUserResponse)
 async def replace_user(
     user_id: int,
     payload: UserReplace,
     controller: UsersController = Depends(get_controller),
-) -> dict:
+) -> PutUserResponse:
     return await controller.replace_user(user_id, payload)
 
 
-@router.patch("/{user_id}", description="Update selected fields of a user")
+@router.patch("/{user_id}", description="Update selected fields of a user",
+              response_model=PatchUserResponse)
 async def patch_user(
     user_id: int,
     payload: UserPatch,
     controller: UsersController = Depends(get_controller),
-) -> dict:
+) -> PatchUserResponse:
     return await controller.patch_user(user_id, payload)
 
 
