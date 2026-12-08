@@ -5,6 +5,11 @@ from routers.users import router as users_router
 from routers.tasks import router as tasks_router
 from core.error_handlers import handle_duplicate_record
 from core.exceptions import DuplicateRecordError
+from core.logging import configure_logging
+from core.middleware import log_requests
+
+
+configure_logging()
 
 
 app = FastAPI(
@@ -15,6 +20,8 @@ app = FastAPI(
     redoc_url="/api/redoc",
     openapi_url="/api/openapi.json"
 )
+
+app.middleware("http")(log_requests)
 
 app.add_exception_handler(DuplicateRecordError, handle_duplicate_record)
 

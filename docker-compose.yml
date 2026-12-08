@@ -12,6 +12,7 @@ services:
       - "${API_HOST_PORT}:8000"
     volumes:
       - ./src:/app/src
+      - ./logs:/app/logs
     depends_on:
       postgres:
         condition: service_healthy
