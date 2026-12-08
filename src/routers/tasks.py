@@ -1,6 +1,8 @@
 from fastapi import APIRouter, status, Depends
 
-from models import TaskCreate, TaskPatch, TaskReplace
+from models import (TaskCreate, TaskPatch, TaskReplace, GetSingleTaskResponse,
+                    GetAllTasksResponse, PostTasksBulkResponse, PutTaskResponse,
+                    PostTaskResponse, PatchTaskResponse)
 from controllers.tasks_controller import TasksController
 
 
@@ -11,33 +13,35 @@ def get_controller() -> TasksController:
     return TasksController()
 
 
-@router.get("", description="Get all tasks")
-async def get_tasks(controller: TasksController = Depends(get_controller)) -> dict:
+@router.get("", description="Get all tasks", response_model=GetAllTasksResponse)
+async def get_tasks(controller: TasksController = Depends(get_controller)) -> GetAllTasksResponse:
     return await controller.list_tasks()
 
 
-@router.get("/{task_id}", description="Get a single task")
-async def get_task(task_id: int, controller: TasksController = Depends(get_controller)) -> dict:
+@router.get("/{task_id}", description="Get a single task", response_model=GetSingleTaskResponse)
+async def get_task(task_id: int, controller: TasksController = Depends(get_controller)) -> GetSingleTaskResponse:
     return await controller.get_task(task_id)
 
 
-@router.post("", description="Add a new task", status_code=status.HTTP_201_CREATED)
-async def create_task(payload: TaskCreate, controller: TasksController = Depends(get_controller)) -> dict:
+@router.post("", description="Add a new task", status_code=status.HTTP_201_CREATED,
+             response_model=PostTaskResponse)
+async def create_task(payload: TaskCreate, controller: TasksController = Depends(get_controller)) -> PostTaskResponse:
     return await controller.create_task(payload)
 
 
-@router.post("/bulk", status_code=status.HTTP_201_CREATED, description="Add many tasks in a single request")
-async def create_tasks_bulk(payload: list[TaskCreate], controller: TasksController = Depends(get_controller)) -> dict:
+@router.post("/bulk", status_code=status.HTTP_201_CREATED, response_model=PostTasksBulkResponse,
+             description="Add many tasks in a single request")
+async def create_tasks_bulk(payload: list[TaskCreate], controller: TasksController = Depends(get_controller)) -> PostTasksBulkResponse:
     return await controller.create_tasks_bulk(payload)
 
 
-@router.put("/{task_id}", description="Replace a task")
-async def replace_task(task_id: int, payload: TaskReplace, controller: TasksController = Depends(get_controller)) -> dict:
+@router.put("/{task_id}", description="Replace a task", response_model=PutTaskResponse)
+async def replace_task(task_id: int, payload: TaskReplace, controller: TasksController = Depends(get_controller)) -> PutTaskResponse:
     return await controller.replace_task(task_id, payload)
 
 
-@router.patch("/{task_id}", description="Patch a task")
-async def patch_task(task_id: int, payload: TaskPatch, controller: TasksController = Depends(get_controller)) -> dict:
+@router.patch("/{task_id}", description="Patch a task", response_model=PatchTaskResponse)
+async def patch_task(task_id: int, payload: TaskPatch, controller: TasksController = Depends(get_controller)) -> PatchTaskResponse:
     return await controller.patch_task(task_id, payload)
 
 

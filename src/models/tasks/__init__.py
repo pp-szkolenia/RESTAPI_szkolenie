@@ -1,1 +1,3 @@
 from .requests import TaskCreate, TaskPatch, TaskReplace
+from .responses import (TaskResponse, GetSingleTaskResponse, GetAllTasksResponse,
+                        PostTasksBulkResponse, PostTaskResponse, PatchTaskResponse, PutTaskResponse)

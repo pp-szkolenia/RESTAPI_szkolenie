@@ -1,5 +1,7 @@
 from .users import (UserCreate, UserReplace, UserPatch, UserResponse, GetAllUsersResponse,
                     GetSingleUserResponse, PostUserResponse, PostUsersBulkResponse, PutUserResponse,
                     PatchUserResponse)
-from .tasks import TaskCreate, TaskPatch, TaskReplace
+from .tasks import (TaskCreate, TaskPatch, TaskReplace, TaskResponse, GetAllTasksResponse,
+                    GetSingleTaskResponse, PostTaskResponse, PostTasksBulkResponse,
+                    PutTaskResponse, PatchTaskResponse)
 from .meta import RootResponse, HealthResponse
