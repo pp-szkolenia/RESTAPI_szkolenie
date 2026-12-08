@@ -1,8 +1,19 @@
 from fastapi import HTTPException, status
 
 from data import users
+from core.exceptions import DuplicateRecordError
 
 ENTITY_NAME: str = "User"
+
+
+async def ensure_unique(username: str | None, email: str | None, exclude_user_id: int | None = None):
+    for user in users:
+        if user["user_id"] == exclude_user_id:
+            continue
+        if user["username"] == username:
+            raise DuplicateRecordError(ENTITY_NAME, "username", username)
+        if user["email"] == email:
+            raise DuplicateRecordError(ENTITY_NAME, "email", email)
 
 
 async def get_user_or_raise(user_id: int) -> dict:
