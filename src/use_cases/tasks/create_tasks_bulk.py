@@ -1,23 +1,17 @@
-from datetime import datetime
+import logging
 
-from data import tasks
+from db.db_connector import DBConnector
+from db.models import Task
 from models import TaskCreate
-from use_cases.tasks._shared import next_task_id
+
+logger: logging.Logger = logging.getLogger(__name__)
 
 
-async def create_tasks_bulk(payloads: list[TaskCreate]) -> list[dict]:
-    new_tasks: list[dict] = []
-    next_id: int = next_task_id()
+async def create_tasks_bulk(
+    connector: DBConnector, payloads: list[TaskCreate]
+) -> list[Task]:
+    instances: list[Task] = [Task(**payload.model_dump()) for payload in payloads]
 
-    for index, payload in enumerate(payloads):
-        new_tasks.append(
-            {
-                "task_id": next_id + index,
-                **payload.model_dump(),
-                "created_at": datetime.now(),
-            }
-        )
-
-    tasks.extend(new_tasks)
-
-    return new_tasks
+    created: list[Task] = await connector.insert_many(instances)
+    logger.debug(f"Tasks created: {len(created)}")
+    return created

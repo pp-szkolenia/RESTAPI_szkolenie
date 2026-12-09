@@ -1,16 +1,13 @@
-from datetime import datetime
+import logging
 
-from data import tasks
+from db.db_connector import DBConnector
+from db.models import Task
 from models import TaskCreate
-from use_cases.tasks._shared import next_task_id
+
+logger: logging.Logger = logging.getLogger(__name__)
 
 
-async def create_task(payload: TaskCreate) -> dict:
-    new_task: dict = {
-        "task_id": next_task_id(),
-        **payload.model_dump(),
-        "created_at": datetime.now()
-    }
-    tasks.append(new_task)
-
-    return new_task
+async def create_task(connector: DBConnector, payload: TaskCreate) -> Task:
+    task: Task = await connector.insert(Task(**payload.model_dump()))
+    logger.debug(f"Task created: {task.task_id}")
+    return task

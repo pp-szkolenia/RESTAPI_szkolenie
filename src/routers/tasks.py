@@ -7,14 +7,15 @@ from controllers.tasks_controller import TasksController
 from pydantic import Field
 from typing import Annotated
 from core.config import config
+from db.db_connector import DBConnector, get_db_connector
 
 
 MAX_BULK_SIZE: int = config["app"]["max_bulk_size"]
 router = APIRouter(tags=["tasks"], prefix="/tasks")
 
 
-def get_controller() -> TasksController:
-    return TasksController()
+def get_controller(connector: DBConnector = Depends(get_db_connector)) -> TasksController:
+    return TasksController(connector)
 
 
 @router.get("", description="Get all tasks", response_model=GetAllTasksResponse)
