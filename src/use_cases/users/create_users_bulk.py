@@ -1,10 +1,14 @@
 from db.db_connector import DBConnector
 from db.models import User
-from models import UserCreate
-from core.security import hash_password
+from models import TokenData, UserCreate
+from core.security import ensure_admin, hash_password
 
 
-async def create_users_bulk(connector: DBConnector, payloads: list[UserCreate]) -> list[User]:
+async def create_users_bulk(
+    connector: DBConnector, payloads: list[UserCreate], actor: TokenData
+) -> list[User]:
+    ensure_admin(actor)
+
     users: list[User] = []
     for payload in payloads:
         data: dict = payload.model_dump()

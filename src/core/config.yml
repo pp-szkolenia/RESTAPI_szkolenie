@@ -10,3 +10,7 @@ logging:
   timestamp_format: "%Y-%m-%d %H:%M"
   directory: logs
   file: app.log
+
+auth:
+  algorithm: HS256
+  access_token_expire_minutes: 5

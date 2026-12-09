@@ -16,3 +16,5 @@ user = os.environ["POSTGRES_USER"]
 password = os.environ["POSTGRES_PASSWORD"]
 
 DATABASE_URL: str = f"postgresql+asyncpg://{user}:{password}@{host}:{port}/{dbname}"
+
+JWT_SECRET_KEY: str = os.environ["JWT_SECRET_KEY"]

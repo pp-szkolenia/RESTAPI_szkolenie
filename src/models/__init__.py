@@ -5,3 +5,7 @@ from .tasks import (TaskCreate, TaskPatch, TaskReplace, TaskResponse, GetAllTask
                     GetSingleTaskResponse, PostTaskResponse, PostTasksBulkResponse,
                     PutTaskResponse, PatchTaskResponse, TaskFilters)
 from .meta import RootResponse, HealthResponse
+
+from .auth.responses import TokenResponse
+from .auth.requests import LoginRequest
+from .auth.token import TokenData
