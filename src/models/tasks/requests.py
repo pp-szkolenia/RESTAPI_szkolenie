@@ -23,3 +23,11 @@ class TaskPatch(TaskCreate):
         if not self.model_fields_set:
             raise ValueError("At least one field has to be provided")
         return self
+
+
+class TaskFilters(BaseModel):
+    is_completed: bool | None = None
+    owner_id: int | None = Field(default=None, gt=0)
+    min_priority: int | None = Field(default=None, ge=1, le=5)
+    max_priority: int | None = Field(default=None, ge=1, le=5)
+    title_contains: str | None = None

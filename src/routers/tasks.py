@@ -1,8 +1,8 @@
-from fastapi import APIRouter, status, Depends
+from fastapi import APIRouter, status, Depends, Query
 
 from models import (TaskCreate, TaskPatch, TaskReplace, GetSingleTaskResponse,
                     GetAllTasksResponse, PostTasksBulkResponse, PutTaskResponse,
-                    PostTaskResponse, PatchTaskResponse)
+                    PostTaskResponse, PatchTaskResponse, TaskFilters)
 from controllers.tasks_controller import TasksController
 from pydantic import Field
 from typing import Annotated
@@ -19,8 +19,9 @@ def get_controller(connector: DBConnector = Depends(get_db_connector)) -> TasksC
 
 
 @router.get("", description="Get all tasks", response_model=GetAllTasksResponse)
-async def get_tasks(controller: TasksController = Depends(get_controller)) -> GetAllTasksResponse:
-    return await controller.list_tasks()
+async def get_tasks(filters: Annotated[TaskFilters, Query()],
+                    controller: TasksController = Depends(get_controller)) -> GetAllTasksResponse:
+    return await controller.list_tasks(filters)
 
 
 @router.get("/{task_id}", description="Get a single task", response_model=GetSingleTaskResponse)

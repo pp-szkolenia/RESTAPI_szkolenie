@@ -3,5 +3,5 @@ from .users import (UserCreate, UserReplace, UserPatch, UserResponse, GetAllUser
                     PatchUserResponse, UserFilters)
 from .tasks import (TaskCreate, TaskPatch, TaskReplace, TaskResponse, GetAllTasksResponse,
                     GetSingleTaskResponse, PostTaskResponse, PostTasksBulkResponse,
-                    PutTaskResponse, PatchTaskResponse)
+                    PutTaskResponse, PatchTaskResponse, TaskFilters)
 from .meta import RootResponse, HealthResponse

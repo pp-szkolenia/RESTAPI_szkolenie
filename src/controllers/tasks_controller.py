@@ -1,6 +1,6 @@
 from models import (TaskCreate, TaskReplace, TaskPatch, TaskResponse, GetSingleTaskResponse,
                     GetAllTasksResponse, PostTasksBulkResponse, PostTaskResponse, PutTaskResponse,
-                    PatchTaskResponse)
+                    PatchTaskResponse, TaskFilters)
 from use_cases.tasks import (create_task, create_tasks_bulk,
                              get_task, list_tasks, patch_task, replace_task, delete_task)
 from db.db_connector import DBConnector
@@ -11,8 +11,8 @@ class TasksController:
     def __init__(self, connector: DBConnector) -> None:
         self._connector: DBConnector = connector
 
-    async def list_tasks(self) -> GetAllTasksResponse:
-        tasks: list[Task] = await list_tasks(self._connector)
+    async def list_tasks(self, filters: TaskFilters) -> GetAllTasksResponse:
+        tasks: list[Task] = await list_tasks(self._connector, filters)
         tasks: list[TaskResponse] = [TaskResponse.model_validate(task) for task in tasks]
         return GetAllTasksResponse(count=len(tasks), result=tasks)
 
