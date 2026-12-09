@@ -4,8 +4,12 @@ from models import (TaskCreate, TaskPatch, TaskReplace, GetSingleTaskResponse,
                     GetAllTasksResponse, PostTasksBulkResponse, PutTaskResponse,
                     PostTaskResponse, PatchTaskResponse)
 from controllers.tasks_controller import TasksController
+from pydantic import Field
+from typing import Annotated
+from core.config import config
 
 
+MAX_BULK_SIZE: int = config["app"]["max_bulk_size"]
 router = APIRouter(tags=["tasks"], prefix="/tasks")
 
 
@@ -31,7 +35,8 @@ async def create_task(payload: TaskCreate, controller: TasksController = Depends
 
 @router.post("/bulk", status_code=status.HTTP_201_CREATED, response_model=PostTasksBulkResponse,
              description="Add many tasks in a single request")
-async def create_tasks_bulk(payload: list[TaskCreate], controller: TasksController = Depends(get_controller)) -> PostTasksBulkResponse:
+async def create_tasks_bulk(payload: Annotated[list[TaskCreate], Field(max_length=MAX_BULK_SIZE)],
+                            controller: TasksController = Depends(get_controller)) -> PostTasksBulkResponse:
     return await controller.create_tasks_bulk(payload)
 
 
