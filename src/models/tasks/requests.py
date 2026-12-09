@@ -4,7 +4,7 @@ from datetime import date
 
 class TaskCreate(BaseModel):
     title: str = Field(min_length=1, max_length=50)
-    priority: conint(ge=1, le=5) | None = Field(default=None, alias="Priority")
+    priority: conint(ge=1, le=5) | None = Field(default=None)
     is_completed: bool = False
     due_date: date | None = None
     owner_id: int | None = Field(default=None, gt=0)
