@@ -1,18 +1,12 @@
-from datetime import datetime
 
-from data import users
+from db.db_connector import DBConnector
+from db.models import User
 from models import UserCreate
-from use_cases.users._shared import next_user_id, ensure_unique
 
 
-async def create_user(payload: UserCreate) -> dict:
-    await ensure_unique(payload.username, payload.email)
-
-    user: dict = {
-        "user_id": next_user_id(),
-        **payload.model_dump(),
-        "created_at": datetime.now(),
-    }
-    users.append(user)
+async def create_user(connector: DBConnector, payload: UserCreate) -> User:
+    user: User = await connector.insert(
+        User(**payload.model_dump())
+    )
 
     return user

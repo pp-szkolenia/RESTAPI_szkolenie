@@ -6,6 +6,7 @@ from models import (UserCreate, UserPatch, UserReplace, UserResponse, GetSingleU
                     GetAllUsersResponse, PostUsersBulkResponse, PostUserResponse, PutUserResponse,
                     PatchUserResponse)
 from core.config import config
+from db.db_connector import DBConnector, get_db_connector
 
 
 MAX_BULK_SIZE = config["app"]["max_bulk_size"]
@@ -13,8 +14,8 @@ MAX_BULK_SIZE = config["app"]["max_bulk_size"]
 router = APIRouter(prefix="/users", tags=["users"])
 
 
-def get_controller() -> UsersController:
-    return UsersController()
+def get_controller(connector: DBConnector = Depends(get_db_connector)) -> UsersController:
+    return UsersController(connector)
 
 
 @router.get("", description="Get all users", response_model=GetAllUsersResponse)

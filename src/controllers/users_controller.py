@@ -3,48 +3,46 @@ from models import (UserCreate, UserPatch, UserReplace, GetSingleUserResponse, G
                     UserResponse)
 from use_cases.users import (create_user, create_users_bulk, get_user,
                              list_users, replace_user, patch_user, delete_user)
-
-
-PUBLIC_FIELDS = ("user_id", "username", "email", "is_admin", "created_at")
-
-
-def _public(user: dict) -> dict:
-    return {field: user[field] for field in PUBLIC_FIELDS}
+from db.db_connector import DBConnector
+from db.models import User
 
 
 class UsersController:
+    def __init__(self, connector: DBConnector):
+        self._connector: DBConnector = connector
+
     async def list_users(self) -> GetAllUsersResponse:
-        users: list[dict] = await list_users()
+        users: list[User] = await list_users(self._connector)
         users: list[UserResponse] = [UserResponse.model_validate(user) for user in users]
 
         return GetAllUsersResponse(count=len(users), result=users)
 
     async def get_user(self, user_id: int) -> GetSingleUserResponse:
-        user: dict = await get_user(user_id)
+        user: User = await get_user(self._connector, user_id)
         user: UserResponse = UserResponse.model_validate(user)
         return GetSingleUserResponse(result=user)
 
     async def create_user(self, payload: UserCreate) -> PostUserResponse:
-        user: dict = await create_user(payload)
+        user: User = await create_user(self._connector, payload)
         user: UserResponse = UserResponse.model_validate(user)
         return PostUserResponse(message="New user added", details=user)
 
     async def create_users_bulk(self, payloads: list[UserCreate]) -> PostUsersBulkResponse:
-        users: list[dict] = await create_users_bulk(payloads)
+        users: list[User] = await create_users_bulk(self._connector, payloads)
         users: list[UserResponse] = [UserResponse.model_validate(user) for user in users]
         return PostUsersBulkResponse(message=f"{len(users)} new users added",
                                      count=len(users), details=users)
 
     async def replace_user(self, user_id: int, payload: UserReplace) -> PutUserResponse:
-        user: dict = await replace_user(user_id, payload)
+        user: User = await replace_user(self._connector, user_id, payload)
         user: UserResponse = UserResponse.model_validate(user)
         return PutUserResponse(message=f"User with id {user_id} updated", new_value=user)
 
     async def patch_user(self, user_id: int, payload: UserPatch) -> PatchUserResponse:
-        user, updated_fields = await patch_user(user_id, payload)
+        user, updated_fields = await patch_user(self._connector, user_id, payload)
         user: UserResponse = UserResponse.model_validate(user)
         return PatchUserResponse(message=f"User with id {user_id} partially updated",
                                  updated_fields=updated_fields, new_value=user)
 
     async def delete_user(self, user_id: int) -> None:
-        await delete_user(user_id)
+        await delete_user(self._connector, user_id)
