@@ -1,10 +1,10 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, status, Query
 from typing import Annotated
 from pydantic import Field
 from controllers.users_controller import UsersController
 from models import (UserCreate, UserPatch, UserReplace, UserResponse, GetSingleUserResponse,
                     GetAllUsersResponse, PostUsersBulkResponse, PostUserResponse, PutUserResponse,
-                    PatchUserResponse)
+                    PatchUserResponse, UserFilters)
 from core.config import config
 from db.db_connector import DBConnector, get_db_connector
 
@@ -19,8 +19,9 @@ def get_controller(connector: DBConnector = Depends(get_db_connector)) -> UsersC
 
 
 @router.get("", description="Get all users", response_model=GetAllUsersResponse)
-async def get_users(controller: UsersController = Depends(get_controller)) -> GetAllUsersResponse:
-    return await controller.list_users()
+async def get_users(filters: Annotated[UserFilters, Query()],
+                    controller: UsersController = Depends(get_controller)) -> GetAllUsersResponse:
+    return await controller.list_users(filters)
 
 
 @router.get("/{user_id}", description="Get a single user", response_model=GetSingleUserResponse)

@@ -23,3 +23,8 @@ class UserPatch(UserCreate):
         if not self.model_fields_set:
             raise ValueError("At least one field has to be provided")
         return self
+
+
+class UserFilters(BaseModel):
+    is_admin: bool | None = None
+    username_contains: str | None = None

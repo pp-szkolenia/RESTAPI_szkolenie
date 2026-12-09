@@ -1,6 +1,6 @@
 from models import (UserCreate, UserPatch, UserReplace, GetSingleUserResponse, GetAllUsersResponse,
                     PostUsersBulkResponse, PostUserResponse, PutUserResponse, PatchUserResponse,
-                    UserResponse)
+                    UserResponse, UserFilters)
 from use_cases.users import (create_user, create_users_bulk, get_user,
                              list_users, replace_user, patch_user, delete_user)
 from db.db_connector import DBConnector
@@ -11,8 +11,8 @@ class UsersController:
     def __init__(self, connector: DBConnector):
         self._connector: DBConnector = connector
 
-    async def list_users(self) -> GetAllUsersResponse:
-        users: list[User] = await list_users(self._connector)
+    async def list_users(self, filters: UserFilters) -> GetAllUsersResponse:
+        users: list[User] = await list_users(self._connector, filters)
         users: list[UserResponse] = [UserResponse.model_validate(user) for user in users]
 
         return GetAllUsersResponse(count=len(users), result=users)
